@@ -28,7 +28,7 @@ export const duelRules = [
   { id: 'lemon', text: 'חייבים להעמיד פנים שאוכלים לימון', icon: '🍋' },
   { id: 'brows', text: 'מותר רק להזיז את הגבות', icon: '🤨' },
   { id: 'mouse', text: 'מדברים רק בקול של עכבר', icon: '🐭' },
-  { id: 'lala', text: 'מותר רק לשיר "לה לה לה"', icon: '🎵' },
+  { id: 'latke', text: 'מותר רק להגיד "לביבה" בכל מיני קולות', icon: '🥔' },
   { id: 'gibberish', text: 'מספרים בדיחה בשפה מומצאת', icon: '🗣️' },
   { id: 'nose', text: 'מותר רק להזיז את האף והשפתיים', icon: '👃' },
   { id: 'free', text: 'בלי חוקים - הכול מותר (בלי לגעת!)', icon: '🎉' },

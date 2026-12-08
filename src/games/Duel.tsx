@@ -26,8 +26,11 @@ function drawPair(): [Person, Person] | null {
     const k = nextKid((k) => k.age >= 4)
     if (k) return [asPerson(a), asPerson(k)]
   }
-  const b = nextAdult([a.id])
-  return b ? [asPerson(a), asPerson(b)] : null
+  // two adults always of the same gender (modesty)
+  const b = nextAdult([a.id], (x) => x.gender === a.gender)
+  if (b) return [asPerson(a), asPerson(b)]
+  const k = nextKid((k) => k.age >= 4)
+  return k ? [asPerson(a), asPerson(k)] : null
 }
 
 export default function DuelGame({ rounds, onFinish }: GameProps) {

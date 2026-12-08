@@ -89,7 +89,7 @@ export default function MachineGame({ rounds, onFinish }: GameProps) {
     if (!adultPool.length) return
     const a = nextAdult()!
     const act = draw('machine-actions', actions)
-    const st = draw('machine-styles', styles, (s) => compatible(act, s))
+    const st = draw('machine-styles', styles, (s) => compatible(act, s) && (!s.menOnly || a.gender === 'm'))
     if (newKid && kid) markKidTurn(kid, 'machine')
     setAdult(a)
     setAction(act)

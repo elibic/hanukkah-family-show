@@ -7,7 +7,8 @@ import { applySetupCode } from '../lib/hashSetup'
 import type { Adult, Kid, Role } from '../lib/types'
 import { g } from '../lib/text'
 
-const adultEmojis = ['👴', '👵', '👨', '👩', '🧔', '👩‍🦱', '👱‍♀️', '👨‍🦰', '👩‍🦰', '🧑', '👨‍🦳', '👩‍🦳', '🤵', '👸', '🤴', '🧙']
+// No woman faces (Haredi audience): women get flowers, everyone can pick a symbol
+const adultEmojis = ['👴', '🧔', '👨', '👨‍🦳', '🎩', '🔨', '🦉', '📚', '🌻', '🌷', '🌸', '🌼', '🌺', '💐', '🐐', '🍩']
 const kidEmojis = ['🦁', '🦄', '🐯', '🦋', '🐻', '🐥', '🐼', '🐸', '🐵', '🐰', '🦊', '🐨', '🐶', '🐱', '🦖', '🐬']
 const roles: [Role, string][] = [
   ['grandpa', 'סבא'],

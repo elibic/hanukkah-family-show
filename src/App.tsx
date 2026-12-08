@@ -4,7 +4,8 @@ import { Backdrop, Viewport } from './components/Stage'
 import { ConfettiLayer } from './components/Confetti'
 import { dispatchKey, type KeyName } from './lib/keys'
 import { getState, go, setState, useStore } from './lib/store'
-import { audio, setMuted, sfx } from './lib/sound'
+import { audio, audioRunning, setMuted, sfx } from './lib/sound'
+import { setMenuOpen, startRemoteHost, useRemoteStatus } from './lib/remoteHost'
 import { startMusic, stopMusic } from './lib/music'
 import { toggleFullscreen } from './lib/fullscreen'
 import { autoPlan, gameInfo } from './lib/plan'
@@ -32,6 +33,12 @@ const keyMap: Record<string, KeyName> = {
   ArrowUp: 'up',
   ArrowDown: 'down',
 }
+// Projector / TV remotes: some report only a keyCode (23 = D-pad center).
+const codeMap: Record<number, KeyName> = { 13: 'enter', 23: 'enter', 37: 'left', 38: 'up', 39: 'right', 40: 'down' }
+// Back on remotes: Android 4, webOS 461, Tizen 10009, plus browsers' own names for it.
+let lastBackKey = -1e9
+const isBack = (e: KeyboardEvent) =>
+  ['Escape', 'GoBack', 'BrowserBack', 'Back'].includes(e.key) || [4, 27, 461, 10009].includes(e.keyCode)
 
 /** Leave the current game: in the auto route go to the next step, otherwise home. */
 export function finishGame() {
@@ -79,6 +86,41 @@ export default function App() {
 
   useEffect(() => setMuted(muted), [muted])
   useEffect(() => {
+    startRemoteHost()
+  }, [])
+  useEffect(() => setMenuOpen(menu), [menu])
+
+  // Browsers on projectors need one real press before they play sound; the phone cannot give it.
+  const [soundLocked, setSoundLocked] = useState(false)
+  useEffect(() => {
+    const unlock = (e: Event) => {
+      if (!e.isTrusted || !started) return
+      audio()
+      setTimeout(() => setSoundLocked(!audioRunning()), 300)
+    }
+    window.addEventListener('keydown', unlock, true)
+    window.addEventListener('pointerdown', unlock, true)
+    const t = started ? setTimeout(() => setSoundLocked(!audioRunning()), 1500) : 0
+    return () => {
+      window.removeEventListener('keydown', unlock, true)
+      window.removeEventListener('pointerdown', unlock, true)
+      clearTimeout(t)
+    }
+  }, [started])
+
+  // The remote's Back button would leave the page: keep one history entry and use Back as "menu".
+  useEffect(() => {
+    if (!started) return
+    history.pushState({ hfs: 1 }, '')
+    const onPop = () => {
+      history.pushState({ hfs: 1 }, '')
+      // some remotes send a Back key event and also go back in history: count it once
+      if (performance.now() - lastBackKey > 600) setMenu((m) => !m)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [started])
+  useEffect(() => {
     if (started && music && !muted) startMusic()
     else stopMusic()
   }, [started, music, muted])
@@ -87,7 +129,8 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
       const typing = t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')
-      if (e.key === 'Escape') {
+      if (isBack(e) && !(typing && e.key === 'Backspace')) {
+        lastBackKey = performance.now()
         if (typing) (t as HTMLInputElement).blur()
         e.preventDefault()
         if (started) setMenu((m) => !m)
@@ -107,7 +150,7 @@ export default function App() {
         setState((s) => ({ ...s, music: !s.music }))
         return
       }
-      const name = keyMap[e.key]
+      const name = keyMap[e.key] ?? codeMap[e.keyCode]
       if (name) {
         if (e.repeat && (name === 'space' || name === 'enter')) {
           e.preventDefault()
@@ -152,6 +195,11 @@ export default function App() {
       </AnimatePresence>
       <ConfettiLayer />
       <Corner muted={muted} music={music} onMenu={() => setMenu(true)} />
+      {started && soundLocked && !muted && (
+        <div style={{ position: 'absolute', bottom: 70, left: 190, zIndex: 45, background: '#ffd23f', color: '#2a0a3d', fontSize: 24, fontWeight: 900, padding: '10px 22px', borderRadius: 18, border: '4px solid #2a0a3d' }}>
+          <span className="emoji">🔈</span> לצלילים: לחצו OK בשלט של המקרן פעם אחת
+        </div>
+      )}
       <AnimatePresence>{menu && <HostMenu onClose={() => setMenu(false)} />}</AnimatePresence>
       <AnimatePresence>{!started && <Splash onStart={begin} />}</AnimatePresence>
     </Viewport>
@@ -159,6 +207,7 @@ export default function App() {
 }
 
 function Corner({ muted, music, onMenu }: { muted: boolean; music: boolean; onMenu: () => void }) {
+  const remote = useRemoteStatus()
   const btn = { width: 56, height: 56, borderRadius: 16, border: 'none', background: 'rgba(0,0,0,.35)', color: '#fff', fontSize: 28, opacity: 0.55 }
   return (
     <div style={{ position: 'absolute', top: 92, left: 186, display: 'flex', gap: 10, zIndex: 40 }}>
@@ -170,6 +219,11 @@ function Corner({ muted, music, onMenu }: { muted: boolean; music: boolean; onMe
         <span className="emoji">🎵</span>
       </button>
       <button style={btn} title="מסך מלא (F)" onClick={toggleFullscreen}>⛶</button>
+      {remote.phones > 0 && (
+        <div title="טלפון מנחה מחובר" style={{ ...btn, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.8, background: 'rgba(46,158,74,.6)' }}>
+          <span className="emoji">📱</span>
+        </div>
+      )}
     </div>
   )
 }

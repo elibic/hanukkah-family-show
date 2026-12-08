@@ -11,6 +11,7 @@ export interface Style {
   f: string
   icon: string
   avoid?: string[] // action tags this style does not combine with
+  menOnly?: boolean // e.g. singing: kept for men only (kol isha)
 }
 
 export const actions: Action[] = [
@@ -39,12 +40,12 @@ export const actions: Action[] = [
   { id: 'dreidel', text: 'לסובב סביבון', icon: '🌀' },
   { id: 'dishes', text: 'לשטוף כלים', icon: '🍽️' },
   { id: 'shoes', text: 'לנעול נעליים', icon: '👟' },
-  { id: 'dance', text: 'לרקוד ריקוד חנוכה', icon: '💃' },
+  { id: 'dough', text: 'ללוש בצק לסופגניות', icon: '🍩', tags: ['cook'] },
   { id: 'mop', text: 'לשטוף את הרצפה', icon: '🧽' },
   { id: 'icecream', text: 'לאכול גלידה שנמסה', icon: '🍦', tags: ['eat'] },
   { id: 'parking', text: 'לחפש חנייה', icon: '🅿️', tags: ['drive', 'search'] },
   { id: 'drive', text: 'לנהוג במכונית', icon: '🚗', tags: ['drive', 'sit'] },
-  { id: 'selfie', text: 'לצלם סלפי', icon: '🤳' },
+  { id: 'photo', text: 'לצלם תמונה משפחתית', icon: '📷' },
   { id: 'soup', text: 'לאכול מרק חם', icon: '🍲', tags: ['eat'] },
   { id: 'sweep', text: 'לטאטא את הבית', icon: '🧹' },
   { id: 'fold', text: 'לקפל כביסה', icon: '🧺' },
@@ -60,7 +61,7 @@ export const actions: Action[] = [
   { id: 'blocks', text: 'לבנות מגדל קוביות', icon: '🧱' },
   { id: 'newspaper', text: 'לקרוא עיתון', icon: '📰', tags: ['sit'] },
   { id: 'ducks', text: 'להאכיל ברווזים', icon: '🦆' },
-  { id: 'remote', text: 'לחפש את השלט של הטלוויזיה', icon: '📺', tags: ['search'] },
+  { id: 'sock', text: 'לחפש גרב שנעלמה', icon: '🧦', tags: ['search'] },
   { id: 'windows', text: 'לנקות חלונות', icon: '🪣' },
   { id: 'hammer', text: 'לתקוע מסמר בקיר', icon: '🔨' },
   { id: 'gift', text: 'לפתוח מתנה של חנוכה', icon: '🎁' },
@@ -88,11 +89,11 @@ export const styles: Style[] = [
   { id: 'hurry', m: 'כאילו הוא ממש ממהר', f: 'כאילו היא ממש ממהרת', icon: '⏱️' },
   { id: 'rubber', m: 'כאילו הוא עשוי מגומי', f: 'כאילו היא עשויה מגומי', icon: '🤸' },
   { id: 'detective', m: 'כאילו הוא בלש', f: 'כאילו היא בלשית', icon: '🕵️' },
-  { id: 'royal', m: 'כאילו הוא מלך אנגליה', f: 'כאילו היא מלכת אנגליה', icon: '👑' },
+  { id: 'royal', m: 'כאילו הוא מלך', f: 'כאילו היא מלכה', icon: '👑' },
   { id: 'underwater', m: 'כאילו הוא מתחת למים', f: 'כאילו היא מתחת למים', icon: '🐠' },
   { id: 'space', m: 'כאילו הוא אסטרונאוט בחלל', f: 'כאילו היא אסטרונאוטית בחלל', icon: '🚀' },
-  { id: 'opera', m: 'כמו זמר אופרה', f: 'כמו זמרת אופרה', icon: '🎤' },
-  { id: 'hero', m: 'כמו גיבור על', f: 'כמו גיבורת על', icon: '🦸' },
+  { id: 'opera', m: 'כמו זמר אופרה', f: 'כמו זמר אופרה', icon: '🎤', menOnly: true },
+  { id: 'hero', m: 'כמו מכבי גיבור', f: 'כמו יהודית הגיבורה', icon: '🛡️' },
   { id: 'dino', m: 'כמו דינוזאור', f: 'כמו דינוזאורית', icon: '🦖' },
   { id: 'cat', m: 'כמו חתול', f: 'כמו חתולה', icon: '🐱' },
   { id: 'tired', m: 'כאילו הוא הכי עייף בעולם', f: 'כאילו היא הכי עייפה בעולם', icon: '🥱', avoid: ['sleep'] },
@@ -104,9 +105,8 @@ export const styles: Style[] = [
   { id: 'olympic', m: 'כמו ספורטאי באולימפיאדה', f: 'כמו ספורטאית באולימפיאדה', icon: '🏅' },
   { id: 'heavy', m: 'כאילו הכול כבד מאוד מאוד', f: 'כאילו הכול כבד מאוד מאוד', icon: '🏋️', avoid: ['heavy'] },
   { id: 'duck', m: 'כמו ברווז', f: 'כמו ברווזה', icon: '🦆' },
-  { id: 'ballet', m: 'כמו רקדן בלט', f: 'כמו בלרינה', icon: '🩰' },
   { id: 'cold', m: 'כאילו הוא קופא מקור', f: 'כאילו היא קופאת מקור', icon: '🥶' },
-  { id: 'chef', m: 'כמו שף מפורסם בטלוויזיה', f: 'כמו שפית מפורסמת בטלוויזיה', icon: '👨‍🍳', avoid: ['cook'] },
+  { id: 'chef', m: 'כמו שף במסעדה יוקרתית', f: 'כמו שפית במסעדה יוקרתית', icon: '👨‍🍳', avoid: ['cook'] },
   { id: 'elephant', m: 'כמו פיל', f: 'כמו פילה', icon: '🐘' },
   { id: 'russian', m: 'כאילו הוא מדבר רק ברוסית', f: 'כאילו היא מדברת רק ברוסית', icon: '🪆' },
   { id: 'farmer', m: 'כמו חוואי אמיתי', f: 'כמו חוואית אמיתית', icon: '🤠' },

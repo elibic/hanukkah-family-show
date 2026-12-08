@@ -9,7 +9,8 @@ const stack: Entry[] = []
 export function dispatchKey(name: KeyName, e: KeyboardEvent) {
   const modals = stack.filter((x) => x.modal)
   const top = modals.length ? modals[modals.length - 1] : stack[stack.length - 1]
-  const h = top?.current[name]
+  // OK on a projector remote is Enter: wherever a screen only defines Space ("next"), Enter does the same.
+  const h = top?.current[name] ?? (name === 'enter' ? top?.current.space : undefined)
   e.preventDefault()
   if (h) h(e)
 }

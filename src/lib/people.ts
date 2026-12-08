@@ -57,9 +57,9 @@ export function markKidsGame(game: GameId | 'memory') {
 }
 
 /** Fair adult pick: fewest tasks so far, and not one of the last two performers. */
-export function nextAdult(exclude: string[] = []): Adult | undefined {
+export function nextAdult(exclude: string[] = [], filter?: (a: Adult) => boolean): Adult | undefined {
   const s = getState().stats
-  const adults = activeAdults().filter((a) => !exclude.includes(a.id))
+  const adults = activeAdults().filter((a) => !exclude.includes(a.id) && (!filter || filter(a)))
   return fairPick(adults, s.adultTasks, s.lastAdults.slice(-2))
 }
 

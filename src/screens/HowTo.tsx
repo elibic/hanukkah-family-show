@@ -4,7 +4,7 @@ import { useKeys } from '../lib/keys'
 import { setState } from '../lib/store'
 
 const steps: [string, string, string][] = [
-  ['🎤', 'יש מנחה אחד', 'מבוגר אחד ליד המחשב מקריא מה כתוב ולוחץ רווח כדי להתקדם'],
+  ['🎤', 'יש מנחה אחד', 'מבוגר אחד מחזיק את השלט של המקרן (או את הטלפון), מקריא מה כתוב ולוחץ OK'],
   ['👑', 'הילדים הם הבוסים!', 'הילדים מגרילים, מחליטים ונותנים כוכבים. המבוגרים מקבלים משימות מצחיקות'],
   ['⚖️', 'תורות הוגנים', 'המחשב זוכר מי כבר שיחק ודואג שכל ילד וכל מבוגר יקבלו תור'],
   ['🗺️', 'איך מתחילים?', '"מסלול אוטומטי" מריץ את כל המשחקים ברצף (כ-25 דקות). אפשר גם לבחור משחק אחד מהתפריט'],
@@ -12,12 +12,9 @@ const steps: [string, string, string][] = [
 ]
 
 const keys: [string, string][] = [
-  ['רווח', 'הבא / מתחילים'],
-  ['Enter', 'אישור'],
+  ['OK', 'הבא / מתחילים / אישור'],
   ['חצים', 'בחירה'],
-  ['Esc', 'תפריט מנחה: דילוג, ומי לא משתתף כרגע'],
-  ['F', 'מסך מלא'],
-  ['M', 'השתקה'],
+  ['חזור', 'תפריט מנחה: דילוג, מי לא משתתף, חיבור טלפון'],
 ]
 
 export default function HowTo() {
@@ -44,15 +41,18 @@ export default function HowTo() {
         ))}
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px 26px', background: 'rgba(0,0,0,.35)', borderRadius: 24, padding: '12px 26px', color: '#fff', fontSize: 27, fontWeight: 700 }}>
-        <span style={{ color: '#ffd23f', fontWeight: 900 }}>מקשים למנחה:</span>
+        <span style={{ color: '#ffd23f', fontWeight: 900 }}>בשלט:</span>
         {keys.map(([k, t]) => (
           <span key={k}>
             <b style={{ background: 'rgba(255,255,255,.22)', padding: '2px 12px', borderRadius: 8, marginLeft: 8 }}>{k}</b>
             {t}
           </span>
         ))}
+        <span style={{ opacity: 0.75 }}>
+          <span className="emoji">📱</span> אפשר גם לשלוט מהטלפון: סורקים את הקוד שבתפריט המנחה
+        </span>
       </div>
-      <BigButton color="orange" size="lg" hint="רווח" onClick={done}>
+      <BigButton color="orange" size="lg" hint="OK" onClick={done}>
         הבנו! לתפריט המשחקים
       </BigButton>
     </div>

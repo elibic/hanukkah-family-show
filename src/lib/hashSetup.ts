@@ -1,3 +1,4 @@
+import { modestEmoji } from './store'
 import { emptyStats, setState } from './store'
 import type { Adult, Kid, Role, Gender } from './types'
 
@@ -17,7 +18,7 @@ export function applySetupCode(code: string): boolean {
   try {
     const json = decodeURIComponent(escape(atob(decodeURIComponent(code.trim().replace(/^#?setup=/, '')))))
     const data = JSON.parse(json) as { a: [string, Gender, Role, string, string[]?][]; k: [string, number, Gender, string][] }
-    const adults: Adult[] = data.a.map(([name, gender, role, emoji, tags], i) => ({ id: `a${i + 1}`, name, gender, role, emoji, tags: tags ?? [], active: true }))
+    const adults: Adult[] = data.a.map(([name, gender, role, emoji, tags], i) => ({ id: `a${i + 1}`, name, gender, role, emoji: modestEmoji(emoji), tags: tags ?? [], active: true }))
     const kids: Kid[] = data.k.map(([name, age, gender, emoji], i) => ({ id: `k${i + 1}`, name, age, gender, emoji, active: true }))
     setState((s) => ({ ...s, adults, kids, configured: true, demo: false, stats: emptyStats() }))
     return true

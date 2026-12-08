@@ -63,14 +63,17 @@ export default function WheelGame({ rounds, onFinish }: GameProps) {
     const surprise = seg.id === 'surprise'
     const age = kid?.age ?? 6
     const adults = activeAdults()
+    // pair tasks are always two adults of the same gender (modesty)
+    const hasPartner = (a: Adult) => adults.some((b) => b.id !== a.id && b.gender === a.gender)
     const tagged = (t: string) => adults.filter((a) => (a.tags ?? []).includes(t))
-    const ok = (t: WheelTask) => (!t.minAge || age >= t.minAge) && (!t.needs || tagged(t.needs).length > 0) && (!t.text.includes('{B}') || adults.length >= 2)
+    const ok = (t: WheelTask) => (!t.minAge || age >= t.minAge) && (!t.needs || tagged(t.needs).length > 0) && (!t.text.includes('{B}') || adults.some(hasPartner))
     const segOk = (t: WheelTask) => (surprise ? true : t.seg === seg.id) && ok(t)
     // inside jokes (tagged in settings) come up often - they get the biggest laughs
     const jokes = tasks.filter((t) => t.needs && segOk(t))
     const tk = jokes.length && Math.random() < 0.5 ? draw('wheel-tasks', tasks, (t) => !!t.needs && segOk(t)) : draw('wheel-tasks', tasks, segOk)
-    const A = tk.needs ? rand(tagged(tk.needs)) : nextAdult()
-    const B = nextAdult(A ? [A.id] : [])
+    const pair = tk.text.includes('{B}')
+    const A = tk.needs ? rand(tagged(tk.needs)) : nextAdult([], pair ? hasPartner : undefined)
+    const B = A ? nextAdult([A.id], (b) => b.gender === A.gender) : undefined
     const text = fill(tk.text, { A: A && asPerson(A), B: B && asPerson(B), K: kid && asPerson(kid) })
     const used = [A, B].filter((p, i) => p && tk.text.includes(i === 0 ? '{A' : '{B')) as Adult[]
     setTask({ text, icon: tk.icon, surprise, adults: used })
@@ -136,7 +139,7 @@ export default function WheelGame({ rounds, onFinish }: GameProps) {
     phase === 'turn'
       ? { space: spin, enter: spin }
       : phase === 'result'
-        ? { space: () => setPhase('doing'), enter: finishTask, right: another }
+        ? { space: () => setPhase('doing'), enter: () => setPhase('doing'), down: finishTask, right: another }
         : phase === 'doing'
           ? { space: finishTask, enter: finishTask }
           : {},
@@ -201,7 +204,7 @@ export default function WheelGame({ rounds, onFinish }: GameProps) {
               <BigButton color="green" size="md" hint="רווח" onClick={() => setPhase('doing')}>
                 <span className="emoji">⏱️</span> טיימר 20 שניות
               </BigButton>
-              <BigButton color="orange" size="md" hint="Enter" onClick={finishTask}>
+              <BigButton color="orange" size="md" hint="⬇" onClick={finishTask}>
                 <span className="emoji">👏</span> בוצע!
               </BigButton>
               <BigButton color="ghost" size="sm" hint="➡" onClick={another}>
@@ -227,7 +230,7 @@ export default function WheelGame({ rounds, onFinish }: GameProps) {
           <RoundEnd auto={auto} isLast={isLast} onNext={nextRound} onExit={onFinish} />
         </Center>
       )}
-      <Hints items={phase === 'turn' ? [['רווח', 'סיבוב']] : phase === 'result' ? [['רווח', 'טיימר'], ['Enter', 'בוצע'], ['➡', 'משימה אחרת']] : [['רווח', 'הבא']]} />
+      <Hints items={phase === 'turn' ? [['רווח', 'סיבוב']] : phase === 'result' ? [['רווח', 'טיימר'], ['⬇', 'בוצע'], ['➡', 'משימה אחרת']] : [['רווח', 'הבא']]} />
     </div>
   )
 }

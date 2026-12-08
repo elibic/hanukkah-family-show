@@ -21,12 +21,12 @@ export const newId = (p: string) => `${p}${Date.now().toString(36)}${(uid++).toS
 // Sample names for DEMO mode only. Real names are entered in the settings screen and stay in this browser.
 export const demoAdults = (): Adult[] => [
   { id: 'a1', name: 'סבא', gender: 'm', role: 'grandpa', emoji: '👴', active: true },
-  { id: 'a2', name: 'סבתא', gender: 'f', role: 'grandma', emoji: '👵', active: true },
+  { id: 'a2', name: 'סבתא', gender: 'f', role: 'grandma', emoji: '🌻', active: true },
   { id: 'a3', name: 'אבא יוסי', gender: 'm', role: 'dad', emoji: '🧔', active: true },
-  { id: 'a4', name: 'אמא מיכל', gender: 'f', role: 'mom', emoji: '👩', active: true },
+  { id: 'a4', name: 'אמא מיכל', gender: 'f', role: 'mom', emoji: '🌷', active: true },
   { id: 'a5', name: 'אבא דני', gender: 'm', role: 'dad', emoji: '👨', active: true },
-  { id: 'a6', name: 'אמא רותי', gender: 'f', role: 'mom', emoji: '👩‍🦱', active: true },
-  { id: 'a7', name: 'הדודה נועה', gender: 'f', role: 'young', emoji: '👱‍♀️', active: true },
+  { id: 'a6', name: 'אמא רותי', gender: 'f', role: 'mom', emoji: '🌸', active: true },
+  { id: 'a7', name: 'הדודה נועה', gender: 'f', role: 'young', emoji: '🌼', active: true },
 ]
 
 export const demoKids = (): Kid[] => [
@@ -50,13 +50,18 @@ const initial = (): State => ({
   demo: true,
 })
 
+/** No pictures of women for a Haredi audience: woman-face emojis become flowers. */
+const modestMap: Record<string, string> = { '👵': '🌻', '👩': '🌷', '👩‍🦱': '🌸', '👱‍♀️': '🌼', '👩‍🦰': '🌺', '👩‍🦳': '💐', '👸': '👑', '🧙': '🎩' }
+export const modestEmoji = (e: string) => modestMap[e] ?? e
+
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return initial()
     const s = JSON.parse(raw) as State
     const base = initial()
-    return { ...base, ...s, stats: { ...emptyStats(), ...s.stats } }
+    const adults = (s.adults ?? base.adults).map((a) => ({ ...a, emoji: modestEmoji(a.emoji) }))
+    return { ...base, ...s, adults, stats: { ...emptyStats(), ...s.stats } }
   } catch {
     return initial()
   }

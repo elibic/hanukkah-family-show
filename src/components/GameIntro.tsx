@@ -4,7 +4,7 @@ import { BigButton } from './UI'
 import { useKeys } from '../lib/keys'
 import type { GameInfo } from '../lib/plan'
 
-/** מסך "איך משחקים" שמופיע בתחילת כל משחק - המנחה מקריא, ורווח מתחיל */
+/** מסך "איך משחקים" שמופיע בתחילת כל משחק - המנחה מקריא, ו-OK מתחיל */
 export function GameIntro({ info, onStart, top, startLabel = 'הבנו! מתחילים' }: { info: GameInfo; onStart: () => void; top?: ReactNode; startLabel?: string }) {
   useKeys({ space: onStart, enter: onStart })
   return (
