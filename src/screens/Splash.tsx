@@ -1,7 +1,6 @@
 import { motion } from 'motion/react'
 import { Curtain, Donut } from '../components/Art'
 import { useKeys } from '../lib/keys'
-import { PhoneQR } from '../components/QR'
 
 export default function Splash({ onStart }: { onStart: () => void }) {
   useKeys({ space: onStart, enter: onStart }, true, true)
@@ -28,11 +27,8 @@ export default function Splash({ onStart }: { onStart: () => void }) {
           transition={{ repeat: Infinity, duration: 1.2 }}
           style={{ marginTop: 30, fontSize: 44, fontWeight: 900, color: '#2a0a3d', background: '#ffd23f', padding: '18px 50px', borderRadius: 999, border: '6px solid #2a0a3d', boxShadow: '0 10px 0 #2a0a3d' }}
         >
-          לחצו OK בשלט כדי לפתוח את הווילון!
+          לחצו על רווח כדי לפתוח את הווילון!
         </motion.div>
-      </motion.div>
-      <motion.div exit={{ opacity: 0 }} transition={{ duration: 0.3 }} style={{ position: 'absolute', left: 40, bottom: 40 }}>
-        <PhoneQR size={170} compact />
       </motion.div>
     </motion.div>
   )

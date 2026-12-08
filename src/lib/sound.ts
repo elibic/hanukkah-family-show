@@ -5,8 +5,6 @@ let sfxBus: GainNode | null = null
 let musicBus: GainNode | null = null
 let muted = false
 
-export const audioRunning = () => !!ctx && ctx.state === 'running'
-
 export function audio() {
   if (!ctx) {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext

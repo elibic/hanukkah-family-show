@@ -42,7 +42,7 @@ export function GameHeader({ info, round, rounds }: { info: GameInfo; round: num
 
 /** "עוד פעם" / "ממשיכים" buttons at the end of each round. */
 export function RoundEnd({ auto, isLast, onNext, onExit, extra }: { auto: boolean; isLast: boolean; onNext: () => void; onExit: () => void; extra?: ReactNode }) {
-  useKeys({ space: onNext, enter: onNext })
+  useKeys({ space: onNext, enter: auto ? onNext : onExit })
   return (
     <>
       <div style={{ display: 'flex', gap: 30, justifyContent: 'center', alignItems: 'center' }}>
@@ -51,7 +51,7 @@ export function RoundEnd({ auto, isLast, onNext, onExit, extra }: { auto: boolea
           {auto ? (isLast ? 'ממשיכים במסלול ⬅' : 'סיבוב הבא!') : 'עוד פעם!'}
         </BigButton>
         {!auto && (
-          <BigButton color="ghost" size="md" onClick={onExit}>
+          <BigButton color="ghost" size="md" hint="Enter" onClick={onExit}>
             לתפריט המשחקים
           </BigButton>
         )}

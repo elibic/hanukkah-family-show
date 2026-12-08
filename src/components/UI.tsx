@@ -13,9 +13,6 @@ const palette: Record<string, [string, string]> = {
   ghost: ['rgba(255,255,255,.18)', 'rgba(0,0,0,.35)'],
 }
 
-/** Key names as the host sees them on a projector remote (keyboard Space/Enter = OK, Esc = Back). */
-export const keyLabel = (k: string) => ({ רווח: 'OK', Enter: 'OK', Esc: 'חזור' })[k] ?? k
-
 export function BigButton({
   children,
   onClick,
@@ -65,7 +62,7 @@ export function BigButton({
     >
       {children}
       {hint && (
-        <span data-hint="" style={{ fontSize: fs * 0.42, background: 'rgba(0,0,0,.3)', borderRadius: 14, padding: '4px 14px', fontWeight: 700 }}>{keyLabel(hint)}</span>
+        <span style={{ fontSize: fs * 0.42, background: 'rgba(0,0,0,.3)', borderRadius: 14, padding: '4px 14px', fontWeight: 700 }}>{hint}</span>
       )}
     </motion.button>
   )
@@ -180,7 +177,7 @@ export function Hints({ items }: { items: [string, string][] }) {
     <div style={{ position: 'absolute', bottom: 18, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 28, opacity: 0.55, color: '#fff', fontSize: 22, fontWeight: 600, pointerEvents: 'none' }}>
       {items.map(([k, t]) => (
         <span key={k + t}>
-          <b style={{ background: 'rgba(255,255,255,.2)', padding: '2px 10px', borderRadius: 8, marginLeft: 8 }}>{keyLabel(k)}</b>
+          <b style={{ background: 'rgba(255,255,255,.2)', padding: '2px 10px', borderRadius: 8, marginLeft: 8 }}>{k}</b>
           {t}
         </span>
       ))}

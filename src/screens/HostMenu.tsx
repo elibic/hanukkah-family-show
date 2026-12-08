@@ -5,7 +5,6 @@ import { getState, go, setState, useStore } from '../lib/store'
 import { toggleFullscreen } from '../lib/fullscreen'
 import { finishGame } from '../App'
 import { sfx } from '../lib/sound'
-import { PhoneQR } from '../components/QR'
 
 export default function HostMenu({ onClose }: { onClose: () => void }) {
   const s = useStore((x) => x)
@@ -76,7 +75,7 @@ export default function HostMenu({ onClose }: { onClose: () => void }) {
             {it.label}
           </button>
         ))}
-        <div style={{ color: '#fff', opacity: 0.55, fontSize: 21, marginTop: 8 }}>חצים למעלה/למטה, OK לבחירה, חץ שמאלה למשתתפים, חזור לסגירה</div>
+        <div style={{ color: '#fff', opacity: 0.55, fontSize: 21, marginTop: 8 }}>חצים למעלה/למטה, Enter לבחירה, חץ שמאלה למשתתפים, Esc לסגירה</div>
       </motion.div>
       <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} style={{ background: '#2a0a3d', border: '6px solid #16c7c0', borderRadius: 36, padding: 30, width: 640 }}>
         <div style={{ fontSize: 40, fontWeight: 900, color: '#16c7c0', marginBottom: 6 }}>מי משתתף עכשיו?</div>
@@ -97,9 +96,6 @@ export default function HostMenu({ onClose }: { onClose: () => void }) {
         <div style={{ fontSize: 22, color: '#fff', opacity: 0.6 }}>
           ניקוד: {Object.values(getState().stats.adultStars).flat().length} משימות דורגו
         </div>
-      </motion.div>
-      <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }}>
-        <PhoneQR size={230} />
       </motion.div>
     </motion.div>
   )

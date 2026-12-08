@@ -4,8 +4,7 @@ import { Backdrop, Viewport } from './components/Stage'
 import { ConfettiLayer } from './components/Confetti'
 import { dispatchKey, type KeyName } from './lib/keys'
 import { getState, go, setState, useStore } from './lib/store'
-import { audio, audioRunning, setMuted, sfx } from './lib/sound'
-import { setMenuOpen, startRemoteHost, useRemoteStatus } from './lib/remoteHost'
+import { audio, setMuted, sfx } from './lib/sound'
 import { startMusic, stopMusic } from './lib/music'
 import { toggleFullscreen } from './lib/fullscreen'
 import { autoPlan, gameInfo } from './lib/plan'
@@ -33,8 +32,11 @@ const keyMap: Record<string, KeyName> = {
   ArrowUp: 'up',
   ArrowDown: 'down',
 }
-// Projector / TV remotes: some report only a keyCode (23 = D-pad center).
+// Some keyboards and remotes report only a keyCode (23 = D-pad center).
 const codeMap: Record<number, KeyName> = { 13: 'enter', 23: 'enter', 37: 'left', 38: 'up', 39: 'right', 40: 'down' }
+// Wireless presentation clickers: "next" sends PageDown, "previous" PageUp.
+keyMap.PageDown = 'space'
+keyMap.PageUp = 'left'
 // Back on remotes: Android 4, webOS 461, Tizen 10009, plus browsers' own names for it.
 let lastBackKey = -1e9
 const isBack = (e: KeyboardEvent) =>
@@ -85,30 +87,7 @@ export default function App() {
   const [menu, setMenu] = useState(false)
 
   useEffect(() => setMuted(muted), [muted])
-  useEffect(() => {
-    startRemoteHost()
-  }, [])
-  useEffect(() => setMenuOpen(menu), [menu])
-
-  // Browsers on projectors need one real press before they play sound; the phone cannot give it.
-  const [soundLocked, setSoundLocked] = useState(false)
-  useEffect(() => {
-    const unlock = (e: Event) => {
-      if (!e.isTrusted || !started) return
-      audio()
-      setTimeout(() => setSoundLocked(!audioRunning()), 300)
-    }
-    window.addEventListener('keydown', unlock, true)
-    window.addEventListener('pointerdown', unlock, true)
-    const t = started ? setTimeout(() => setSoundLocked(!audioRunning()), 1500) : 0
-    return () => {
-      window.removeEventListener('keydown', unlock, true)
-      window.removeEventListener('pointerdown', unlock, true)
-      clearTimeout(t)
-    }
-  }, [started])
-
-  // The remote's Back button would leave the page: keep one history entry and use Back as "menu".
+  // The browser's Back button (or a remote's) would leave the show: keep one history entry and use Back as "menu".
   useEffect(() => {
     if (!started) return
     history.pushState({ hfs: 1 }, '')
@@ -195,11 +174,6 @@ export default function App() {
       </AnimatePresence>
       <ConfettiLayer />
       <Corner muted={muted} music={music} onMenu={() => setMenu(true)} />
-      {started && soundLocked && !muted && (
-        <div style={{ position: 'absolute', bottom: 70, left: 190, zIndex: 45, background: '#ffd23f', color: '#2a0a3d', fontSize: 24, fontWeight: 900, padding: '10px 22px', borderRadius: 18, border: '4px solid #2a0a3d' }}>
-          <span className="emoji">🔈</span> לצלילים: לחצו OK בשלט של המקרן פעם אחת
-        </div>
-      )}
       <AnimatePresence>{menu && <HostMenu onClose={() => setMenu(false)} />}</AnimatePresence>
       <AnimatePresence>{!started && <Splash onStart={begin} />}</AnimatePresence>
     </Viewport>
@@ -207,7 +181,6 @@ export default function App() {
 }
 
 function Corner({ muted, music, onMenu }: { muted: boolean; music: boolean; onMenu: () => void }) {
-  const remote = useRemoteStatus()
   const btn = { width: 56, height: 56, borderRadius: 16, border: 'none', background: 'rgba(0,0,0,.35)', color: '#fff', fontSize: 28, opacity: 0.55 }
   return (
     <div style={{ position: 'absolute', top: 92, left: 186, display: 'flex', gap: 10, zIndex: 40 }}>
@@ -219,11 +192,6 @@ function Corner({ muted, music, onMenu }: { muted: boolean; music: boolean; onMe
         <span className="emoji">🎵</span>
       </button>
       <button style={btn} title="מסך מלא (F)" onClick={toggleFullscreen}>⛶</button>
-      {remote.phones > 0 && (
-        <div title="טלפון מנחה מחובר" style={{ ...btn, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.8, background: 'rgba(46,158,74,.6)' }}>
-          <span className="emoji">📱</span>
-        </div>
-      )}
     </div>
   )
 }

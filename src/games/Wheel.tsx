@@ -139,7 +139,7 @@ export default function WheelGame({ rounds, onFinish }: GameProps) {
     phase === 'turn'
       ? { space: spin, enter: spin }
       : phase === 'result'
-        ? { space: () => setPhase('doing'), enter: () => setPhase('doing'), down: finishTask, right: another }
+        ? { space: () => setPhase('doing'), enter: finishTask, right: another }
         : phase === 'doing'
           ? { space: finishTask, enter: finishTask }
           : {},
@@ -204,7 +204,7 @@ export default function WheelGame({ rounds, onFinish }: GameProps) {
               <BigButton color="green" size="md" hint="רווח" onClick={() => setPhase('doing')}>
                 <span className="emoji">⏱️</span> טיימר 20 שניות
               </BigButton>
-              <BigButton color="orange" size="md" hint="⬇" onClick={finishTask}>
+              <BigButton color="orange" size="md" hint="Enter" onClick={finishTask}>
                 <span className="emoji">👏</span> בוצע!
               </BigButton>
               <BigButton color="ghost" size="sm" hint="➡" onClick={another}>
@@ -230,7 +230,7 @@ export default function WheelGame({ rounds, onFinish }: GameProps) {
           <RoundEnd auto={auto} isLast={isLast} onNext={nextRound} onExit={onFinish} />
         </Center>
       )}
-      <Hints items={phase === 'turn' ? [['רווח', 'סיבוב']] : phase === 'result' ? [['רווח', 'טיימר'], ['⬇', 'בוצע'], ['➡', 'משימה אחרת']] : [['רווח', 'הבא']]} />
+      <Hints items={phase === 'turn' ? [['רווח', 'סיבוב']] : phase === 'result' ? [['רווח', 'טיימר'], ['Enter', 'בוצע'], ['➡', 'משימה אחרת']] : [['רווח', 'הבא']]} />
     </div>
   )
 }
