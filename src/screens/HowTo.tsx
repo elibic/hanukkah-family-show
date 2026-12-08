@@ -1,0 +1,60 @@
+import { motion } from 'motion/react'
+import { BigButton } from '../components/UI'
+import { useKeys } from '../lib/keys'
+import { setState } from '../lib/store'
+
+const steps: [string, string, string][] = [
+  ['🎤', 'יש מנחה אחד', 'מבוגר אחד ליד המחשב מקריא מה כתוב ולוחץ רווח כדי להתקדם'],
+  ['👑', 'הילדים הם הבוסים!', 'הילדים מגרילים, מחליטים ונותנים כוכבים. המבוגרים מקבלים משימות מצחיקות'],
+  ['⚖️', 'תורות הוגנים', 'המחשב זוכר מי כבר שיחק ודואג שכל ילד וכל מבוגר יקבלו תור'],
+  ['🗺️', 'איך מתחילים?', '"מסלול אוטומטי" מריץ את כל המשחקים ברצף (כ-25 דקות). אפשר גם לבחור משחק אחד מהתפריט'],
+  ['🏆', 'בסוף - טקס סיום', 'כל ילד מקבל תואר מיוחד, ולמבוגרים יש פרסים מצחיקים'],
+]
+
+const keys: [string, string][] = [
+  ['רווח', 'הבא / מתחילים'],
+  ['Enter', 'אישור'],
+  ['חצים', 'בחירה'],
+  ['Esc', 'תפריט מנחה: דילוג, ומי לא משתתף כרגע'],
+  ['F', 'מסך מלא'],
+  ['M', 'השתקה'],
+]
+
+export default function HowTo() {
+  const done = () => setState((s) => ({ ...s, seenHelp: true, screen: { name: 'home' } }))
+  useKeys({ space: done, enter: done })
+  return (
+    <div style={{ position: 'absolute', inset: '96px 210px 60px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 }}>
+      <div className="shadow-pop" style={{ fontSize: 96, fontWeight: 900, color: '#ffd23f', WebkitTextStroke: '5px #2a0a3d', paintOrder: 'stroke fill', lineHeight: 1.1 }}>
+        איך זה עובד? <span className="emoji">🤔</span>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%' }}>
+        {steps.map(([icon, title, text], i) => (
+          <motion.div
+            key={i}
+            initial={{ x: 120, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ delay: 0.1 + i * 0.1, type: 'spring', stiffness: 180, damping: 18 }}
+            style={{ display: 'flex', alignItems: 'center', gap: 24, background: '#fff', border: '5px solid #2a0a3d', borderRadius: 28, boxShadow: '0 8px 0 #2a0a3d', padding: '10px 26px' }}
+          >
+            <span className="emoji" style={{ fontSize: 62, width: 80, textAlign: 'center' }}>{icon}</span>
+            <div style={{ fontSize: 38, fontWeight: 900, color: '#8a3dff', whiteSpace: 'nowrap', minWidth: 330 }}>{title}</div>
+            <div style={{ fontSize: 31, fontWeight: 700, color: '#2a0a3d', lineHeight: 1.25 }}>{text}</div>
+          </motion.div>
+        ))}
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px 26px', background: 'rgba(0,0,0,.35)', borderRadius: 24, padding: '12px 26px', color: '#fff', fontSize: 27, fontWeight: 700 }}>
+        <span style={{ color: '#ffd23f', fontWeight: 900 }}>מקשים למנחה:</span>
+        {keys.map(([k, t]) => (
+          <span key={k}>
+            <b style={{ background: 'rgba(255,255,255,.22)', padding: '2px 12px', borderRadius: 8, marginLeft: 8 }}>{k}</b>
+            {t}
+          </span>
+        ))}
+      </div>
+      <BigButton color="orange" size="lg" hint="רווח" onClick={done}>
+        הבנו! לתפריט המשחקים
+      </BigButton>
+    </div>
+  )
+}

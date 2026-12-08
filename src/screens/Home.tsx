@@ -10,16 +10,17 @@ import { startAuto } from '../App'
 
 export default function Home() {
   const demo = useStore((s) => s.demo)
-  const [focus, setFocus] = useState(-1) // 0..5 games, 6 auto, 7 finale, 8 settings
+  const [focus, setFocus] = useState(-1) // 0..5 games, 6 auto, 7 finale, 8 settings, 9 help
   const activate = (i: number) => {
     if (i < 6) go({ name: 'game', game: games[i].id })
     else if (i === 6) startAuto()
     else if (i === 7) go({ name: 'finale' })
-    else go({ name: 'settings' })
+    else if (i === 8) go({ name: 'settings' })
+    else go({ name: 'help' })
   }
   const move = (d: number) => {
     sfx.tick()
-    setFocus((f) => (f < 0 ? 6 : (f + d + 9) % 9))
+    setFocus((f) => (f < 0 ? 6 : (f + d + 10) % 10))
   }
   useKeys({
     right: () => move(-1),
@@ -94,8 +95,8 @@ export default function Home() {
         ))}
       </div>
 
-      <div style={{ position: 'absolute', bottom: 120, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 40, alignItems: 'center' }}>
-        <BigButton color="cherry" size="lg" focused={focus === 6} onClick={() => activate(6)}>
+      <div style={{ position: 'absolute', bottom: 120, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 28, alignItems: 'center' }}>
+        <BigButton color="cherry" size="md" focused={focus === 6} onClick={() => activate(6)}>
           <span className="emoji">▶️</span> מסלול אוטומטי
         </BigButton>
         <BigButton color="sun" size="md" focused={focus === 7} onClick={() => activate(7)}>
@@ -103,6 +104,9 @@ export default function Home() {
         </BigButton>
         <BigButton color="ghost" size="sm" focused={focus === 8} onClick={() => activate(8)}>
           <span className="emoji">⚙️</span> משתתפים והגדרות
+        </BigButton>
+        <BigButton color="ghost" size="sm" focused={focus === 9} onClick={() => activate(9)}>
+          <span className="emoji">❓</span> הסבר
         </BigButton>
       </div>
       <Hints items={[['רווח', 'התחלה'], ['חצים', 'בחירה'], ['Esc', 'תפריט מנחה'], ['F', 'מסך מלא'], ['M', 'השתקה'], ['N', 'מוזיקה']]} />

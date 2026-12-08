@@ -44,9 +44,8 @@ export function Backdrop({ curtains = true }: { curtains?: boolean }) {
           background: 'radial-gradient(ellipse at 50% 30%, #5b1a8f 0%, #351064 40%, #1a0730 75%, #0d0318 100%)',
         }}
       />
-      {/* sunburst */}
+      {/* sunburst (static: rotating a 2800px gradient repainted the whole stage every frame) */}
       <div
-        className="spin-slow"
         style={{
           position: 'absolute',
           left: 960 - 1400,
@@ -59,9 +58,9 @@ export function Backdrop({ curtains = true }: { curtains?: boolean }) {
       />
       {/* spotlights */}
       {[
-        { x: 300, c: 'rgba(22,199,192,.22)', d: '0s' },
-        { x: 960, c: 'rgba(255,210,63,.2)', d: '-2s' },
-        { x: 1620, c: 'rgba(255,95,176,.2)', d: '-4s' },
+        { x: 300, c: 'rgba(22,199,192,.22)' },
+        { x: 960, c: 'rgba(255,210,63,.2)' },
+        { x: 1620, c: 'rgba(255,95,176,.2)' },
       ].map((l, i) => (
         <div
           key={i}
@@ -74,9 +73,7 @@ export function Backdrop({ curtains = true }: { curtains?: boolean }) {
             background: `linear-gradient(to bottom, ${l.c}, rgba(0,0,0,0) 85%)`,
             clipPath: 'polygon(42% 0, 58% 0, 100% 100%, 0 100%)',
             transformOrigin: '50% 0',
-            animation: `sway ${6 + i}s ease-in-out infinite`,
-            animationDelay: l.d,
-            mixBlendMode: 'screen',
+            transform: `rotate(${(i - 1) * 8}deg)`,
           }}
         />
       ))}
@@ -84,7 +81,7 @@ export function Backdrop({ curtains = true }: { curtains?: boolean }) {
         <div
           key={i}
           className="twinkle"
-          style={{ position: 'absolute', left: s.x, top: s.y, width: s.s, height: s.s, background: s.c, borderRadius: '50%', animationDelay: `${s.d}s`, boxShadow: `0 0 12px ${s.c}` }}
+          style={{ position: 'absolute', left: s.x, top: s.y, width: s.s, height: s.s, background: s.c, borderRadius: '50%', animationDelay: `${s.d}s` }}
         />
       ))}
       {/* stage floor */}

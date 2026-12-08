@@ -7,7 +7,9 @@ import { getState, go, setState, useStore } from './lib/store'
 import { audio, setMuted, sfx } from './lib/sound'
 import { startMusic, stopMusic } from './lib/music'
 import { toggleFullscreen } from './lib/fullscreen'
-import { autoPlan } from './lib/plan'
+import { autoPlan, gameInfo } from './lib/plan'
+import { GameIntro } from './components/GameIntro'
+import HowTo from './screens/HowTo'
 import Home from './screens/Home'
 import Settings from './screens/Settings'
 import HostMenu from './screens/HostMenu'
@@ -47,8 +49,11 @@ export function startAuto() {
 
 function GameScreen({ game }: { game: GameId }) {
   const auto = useStore((s) => s.auto)
+  // In the auto route the rules were already shown on the step intro.
+  const [ready, setReady] = useState(!!auto)
   const rounds = auto ? autoPlan[auto.step]?.rounds : undefined
   const props = { rounds, onFinish: finishGame }
+  if (!ready) return <GameIntro info={gameInfo(game)} onStart={() => setReady(true)} />
   switch (game) {
     case 'machine':
       return <MachineGame {...props} />
@@ -119,6 +124,8 @@ export default function App() {
     audio()
     sfx.whoosh()
     setStarted(true)
+    // First time on this computer: explain how the show works.
+    if (!getState().seenHelp && getState().screen.name === 'home') go({ name: 'help' })
   }
 
   const key = screen.name === 'game' ? `game-${screen.game}-${getState().auto?.step ?? 'free'}` : screen.name
@@ -137,6 +144,7 @@ export default function App() {
         >
           {screen.name === 'home' && <Home />}
           {screen.name === 'settings' && <Settings />}
+          {screen.name === 'help' && <HowTo />}
           {screen.name === 'autoIntro' && <AutoIntro />}
           {screen.name === 'finale' && <Finale />}
           {screen.name === 'game' && <GameScreen game={screen.game} />}

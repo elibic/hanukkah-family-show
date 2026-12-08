@@ -43,6 +43,7 @@ export type Screen =
   | { name: 'game'; game: GameId }
   | { name: 'autoIntro' }
   | { name: 'finale' }
+  | { name: 'help' }
 
 export interface AutoState {
   step: number
@@ -58,4 +59,5 @@ export interface State {
   auto: AutoState | null
   configured: boolean
   demo: boolean
+  seenHelp?: boolean
 }

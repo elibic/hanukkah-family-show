@@ -40,8 +40,9 @@ input, select { font-family: inherit; }
 .text-stroke-sm { -webkit-text-stroke: 3px #2a0a3d; paint-order: stroke fill; }
 .shadow-pop { text-shadow: 0 8px 0 #2a0a3d, 0 14px 24px rgba(0,0,0,.45); }
 
-@keyframes bulb { 0%, 100% { opacity: 1; filter: brightness(1.3); } 50% { opacity: .35; filter: brightness(.6); } }
-.bulb { animation: bulb 1s infinite; }
+/* Marquee bulbs: a gentle two-step chase. steps(1) repaints only twice per cycle instead of every frame. */
+@keyframes bulb { 0% { opacity: 1; } 50% { opacity: .6; } }
+.bulb { animation: bulb 1.6s steps(1) infinite; }
 @keyframes sway { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
 .float { animation: float 3s ease-in-out infinite; }
@@ -55,3 +56,8 @@ input, select { font-family: inherit; }
 .twinkle { animation: twinkle 2.2s ease-in-out infinite; }
 @keyframes shake { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-8px) rotate(-2deg) } 75% { transform: translateX(8px) rotate(2deg) } }
 .shake { animation: shake .25s linear infinite; }
+
+/* Respect the OS 'reduce motion' setting: freeze all decorative loops. */
+@media (prefers-reduced-motion: reduce) {
+  .bulb, .twinkle, .float, .wobble, .spin-slow, .pulse-glow { animation: none !important; }
+}
