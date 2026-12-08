@@ -1,9 +1,14 @@
 @import "tailwindcss";
-@import "@fontsource/rubik/500.css";
-@import "@fontsource/rubik/700.css";
-@import "@fontsource/rubik/900.css";
-@import "@fontsource/heebo/800.css";
-@import "@fontsource/heebo/900.css";
+@import "@fontsource/rubik/hebrew-500.css";
+@import "@fontsource/rubik/latin-500.css";
+@import "@fontsource/rubik/hebrew-700.css";
+@import "@fontsource/rubik/latin-700.css";
+@import "@fontsource/rubik/hebrew-900.css";
+@import "@fontsource/rubik/latin-900.css";
+@import "@fontsource/heebo/hebrew-800.css";
+@import "@fontsource/heebo/latin-800.css";
+@import "@fontsource/heebo/hebrew-900.css";
+@import "@fontsource/heebo/latin-900.css";
 
 @theme {
   --font-display: "Rubik", "Heebo", "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;

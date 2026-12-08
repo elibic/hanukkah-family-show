@@ -3,6 +3,7 @@ import { BigButton } from '../components/UI'
 import { demoAdults, demoKids, emptyStats, go, newId, setState, useStore } from '../lib/store'
 import { adultTags } from '../content/titles'
 import { useKeys } from '../lib/keys'
+import { applySetupCode } from '../lib/hashSetup'
 import type { Adult, Kid, Role } from '../lib/types'
 import { g } from '../lib/text'
 
@@ -28,6 +29,8 @@ export default function Settings() {
   const adults = useStore((s) => s.adults)
   const kids = useStore((s) => s.kids)
   const [confirmReset, setConfirmReset] = useState(false)
+  const [code, setCode] = useState<string | null>(null)
+  const [codeMsg, setCodeMsg] = useState('')
   useKeys({}) // swallow game keys while typing
 
   const setAdult = (id: string, p: Partial<Adult>) => setState((s) => ({ ...s, adults: s.adults.map((a) => (a.id === id ? { ...a, ...p } : a)), configured: true, demo: false }))
@@ -128,6 +131,28 @@ export default function Settings() {
         <BigButton color="ghost" size="sm" onClick={() => setState((s) => ({ ...s, stats: emptyStats() }))}>
           איפוס ניקוד ותורות
         </BigButton>
+        {code === null ? (
+          <BigButton color="teal" size="sm" onClick={() => setCode('')}>קוד משפחה</BigButton>
+        ) : (
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            <input
+              autoFocus
+              style={{ ...input, width: 300, direction: 'ltr', fontSize: 20 }}
+              placeholder="הדביקו כאן את הקוד"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  const ok = applySetupCode(code)
+                  setCodeMsg(ok ? 'נטען!' : 'קוד לא תקין')
+                  if (ok) setCode(null)
+                }
+              }}
+            />
+            <BigButton color="teal" size="sm" onClick={() => { const ok = applySetupCode(code); setCodeMsg(ok ? 'נטען!' : 'קוד לא תקין'); if (ok) setCode(null) }}>טעינה</BigButton>
+          </div>
+        )}
+        {codeMsg && <span style={{ fontSize: 26, fontWeight: 800, color: '#ffd23f' }}>{codeMsg}</span>}
         {!confirmReset ? (
           <BigButton color="ghost" size="sm" onClick={() => setConfirmReset(true)}>מחיקת כל השמות</BigButton>
         ) : (

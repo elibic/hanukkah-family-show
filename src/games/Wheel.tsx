@@ -65,7 +65,10 @@ export default function WheelGame({ rounds, onFinish }: GameProps) {
     const adults = activeAdults()
     const tagged = (t: string) => adults.filter((a) => (a.tags ?? []).includes(t))
     const ok = (t: WheelTask) => (!t.minAge || age >= t.minAge) && (!t.needs || tagged(t.needs).length > 0) && (!t.text.includes('{B}') || adults.length >= 2)
-    const tk = draw('wheel-tasks', tasks, (t) => (surprise ? true : t.seg === seg.id) && ok(t))
+    const segOk = (t: WheelTask) => (surprise ? true : t.seg === seg.id) && ok(t)
+    // inside jokes (tagged in settings) come up often - they get the biggest laughs
+    const jokes = tasks.filter((t) => t.needs && segOk(t))
+    const tk = jokes.length && Math.random() < 0.5 ? draw('wheel-tasks', tasks, (t) => !!t.needs && segOk(t)) : draw('wheel-tasks', tasks, segOk)
     const A = tk.needs ? rand(tagged(tk.needs)) : nextAdult()
     const B = nextAdult(A ? [A.id] : [])
     const text = fill(tk.text, { A: A && asPerson(A), B: B && asPerson(B), K: kid && asPerson(kid) })
