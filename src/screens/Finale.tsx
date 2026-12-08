@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Donut, Dreidel, Star, Trophy } from '../components/Art'
 import { BigButton, Hints } from '../components/UI'
 import { fireConfetti } from '../components/Confetti'
@@ -109,11 +109,24 @@ export default function Finale() {
     }
   }, [step, current])
 
-  const advance = () => setStep((s) => Math.min(s + 1, total + 1))
-  useKeys({ space: advance, enter: advance, left: advance, right: () => setStep((s) => Math.max(0, s - 1)) })
+  // One press = one title. Presses while a title is still being revealed are ignored,
+  // so a double click or an impatient second press never skips anyone.
+  const lockUntil = useRef(0)
+  const stepBy = (d: number) => {
+    const now = performance.now()
+    if (now < lockUntil.current) return
+    lockUntil.current = now + 1300
+    setStep((s) => Math.max(0, Math.min(s + d, total + 1)))
+  }
+  const advance = () => stepBy(1)
+  useKeys({ space: advance, enter: advance, left: advance, right: () => stepBy(-1) })
 
   return (
-    <div style={{ position: 'absolute', inset: 0 }} onClick={advance}>
+    <div
+      style={{ position: 'absolute', inset: 0 }}
+      // a click anywhere advances - but not a click on a button, which already does its own thing
+      onClick={(e) => !(e.target as HTMLElement).closest('button') && advance()}
+    >
       <AnimatePresence mode="wait">
         {step === 0 && (
           <motion.div key="intro" exit={{ opacity: 0, scale: 0.5 }} style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 30 }}>
