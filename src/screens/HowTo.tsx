@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { BigButton } from '../components/UI'
 import { useKeys } from '../lib/keys'
-import { setState } from '../lib/store'
+import { hasPlayers, setState, useStore } from '../lib/store'
 
 const steps: [string, string, string][] = [
   ['🎤', 'יש מנחה אחד', 'מבוגר אחד ליד המחשב מקריא מה כתוב ולוחץ רווח כדי להתקדם'],
@@ -21,7 +21,9 @@ const keys: [string, string][] = [
 ]
 
 export default function HowTo() {
-  const done = () => setState((s) => ({ ...s, seenHelp: true, screen: { name: 'home' } }))
+  // new computer, no names yet: go straight to filling them in
+  const ready = useStore(hasPlayers)
+  const done = () => setState((s) => ({ ...s, seenHelp: true, screen: { name: hasPlayers(s) ? 'home' : 'settings' } }))
   useKeys({ space: done, enter: done })
   return (
     <div style={{ position: 'absolute', inset: '96px 210px 60px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 }}>
@@ -56,7 +58,7 @@ export default function HowTo() {
         </span>
       </div>
       <BigButton color="orange" size="lg" hint="רווח" onClick={done}>
-        הבנו! לתפריט המשחקים
+        {ready ? 'הבנו! לתפריט המשחקים' : 'הבנו! עכשיו כותבים את השמות'}
       </BigButton>
     </div>
   )

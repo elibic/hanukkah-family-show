@@ -22,32 +22,48 @@ export const newId = (p: string) => `${p}${Date.now().toString(36)}${(uid++).toS
 export const demoAdults = (): Adult[] => [
   { id: 'a1', name: 'סבא', gender: 'm', role: 'grandpa', emoji: '👴', active: true },
   { id: 'a2', name: 'סבתא', gender: 'f', role: 'grandma', emoji: '🌻', active: true },
-  { id: 'a3', name: 'אבא יוסי', gender: 'm', role: 'dad', emoji: '🧔', active: true },
-  { id: 'a4', name: 'אמא מיכל', gender: 'f', role: 'mom', emoji: '🌷', active: true },
-  { id: 'a5', name: 'אבא דני', gender: 'm', role: 'dad', emoji: '👨', active: true },
-  { id: 'a6', name: 'אמא רותי', gender: 'f', role: 'mom', emoji: '🌸', active: true },
-  { id: 'a7', name: 'הדודה נועה', gender: 'f', role: 'young', emoji: '🌼', active: true },
+  { id: 'a3', name: 'אבא משה', gender: 'm', role: 'dad', emoji: '🧔', active: true },
+  { id: 'a4', name: 'אמא רחל', gender: 'f', role: 'mom', emoji: '🌷', active: true },
+  { id: 'a5', name: 'אבא דוד', gender: 'm', role: 'dad', emoji: '👨', active: true },
+  { id: 'a6', name: 'אמא לאה', gender: 'f', role: 'mom', emoji: '🌸', active: true },
+  { id: 'a7', name: 'הדודה שרה', gender: 'f', role: 'young', emoji: '🌼', active: true },
 ]
 
 export const demoKids = (): Kid[] => [
-  { id: 'k1', name: 'דניאל', age: 9, gender: 'm', emoji: '🦁', active: true },
-  { id: 'k2', name: 'תמר', age: 7, gender: 'f', emoji: '🦄', active: true },
-  { id: 'k3', name: 'יונתן', age: 7, gender: 'm', emoji: '🐯', active: true },
-  { id: 'k4', name: 'שירה', age: 6, gender: 'f', emoji: '🦋', active: true },
-  { id: 'k5', name: 'איתי', age: 4, gender: 'm', emoji: '🐻', active: true },
-  { id: 'k6', name: 'נגה', age: 2, gender: 'f', emoji: '🐥', active: true },
+  { id: 'k1', name: 'מנחם', age: 9, gender: 'm', emoji: '🦁', active: true },
+  { id: 'k2', name: 'חיה', age: 7, gender: 'f', emoji: '🦄', active: true },
+  { id: 'k3', name: 'שמוליק', age: 7, gender: 'm', emoji: '🐯', active: true },
+  { id: 'k4', name: 'בתיה', age: 6, gender: 'f', emoji: '🦋', active: true },
+  { id: 'k5', name: 'יוסי', age: 4, gender: 'm', emoji: '🐻', active: true },
+  { id: 'k6', name: 'רבקי', age: 2, gender: 'f', emoji: '🐥', active: true },
 ]
 
+// First visit on a new computer: empty rows to fill in (nobody else's names, no demo).
+const blankAdults = (): Adult[] => [
+  { id: 'a1', name: '', gender: 'm', role: 'grandpa', emoji: '👴', active: true, tags: [] },
+  { id: 'a2', name: '', gender: 'f', role: 'grandma', emoji: '🌻', active: true, tags: [] },
+  { id: 'a3', name: '', gender: 'm', role: 'dad', emoji: '🧔', active: true, tags: [] },
+  { id: 'a4', name: '', gender: 'f', role: 'mom', emoji: '🌷', active: true, tags: [] },
+]
+const blankKids = (): Kid[] => [
+  { id: 'k1', name: '', age: 8, gender: 'm', emoji: '🦁', active: true },
+  { id: 'k2', name: '', age: 6, gender: 'f', emoji: '🦄', active: true },
+  { id: 'k3', name: '', age: 4, gender: 'm', emoji: '🐻', active: true },
+]
+
+/** At least one adult and one kid with a name: enough to play. */
+export const hasPlayers = (s: Pick<State, 'adults' | 'kids'>) => s.adults.some((a) => a.active && a.name.trim()) && s.kids.some((k) => k.active && k.name.trim())
+
 const initial = (): State => ({
-  adults: demoAdults(),
-  kids: demoKids(),
+  adults: blankAdults(),
+  kids: blankKids(),
   muted: false,
   music: true,
   stats: emptyStats(),
   screen: { name: 'home' },
   auto: null,
   configured: false,
-  demo: true,
+  demo: false,
 })
 
 /** No pictures of women for a Haredi audience: woman-face emojis become flowers. */

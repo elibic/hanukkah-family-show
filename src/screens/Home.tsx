@@ -4,14 +4,17 @@ import { Donut, Dreidel } from '../components/Art'
 import { BigButton, Hints } from '../components/UI'
 import { useKeys } from '../lib/keys'
 import { games } from '../lib/plan'
-import { go, useStore } from '../lib/store'
+import { go, hasPlayers, useStore } from '../lib/store'
 import { sfx } from '../lib/sound'
 import { startAuto } from '../App'
 
 export default function Home() {
   const demo = useStore((s) => s.demo)
+  const ready = useStore(hasPlayers)
   const [focus, setFocus] = useState(-1) // 0..5 games, 6 auto, 7 finale, 8 settings, 9 help
   const activate = (i: number) => {
+    // no names yet: every game first sends you to fill them in
+    if (!ready && i <= 7) return go({ name: 'settings' })
     if (i < 6) go({ name: 'game', game: games[i].id })
     else if (i === 6) startAuto()
     else if (i === 7) go({ name: 'finale' })
@@ -50,7 +53,8 @@ export default function Home() {
           המבוגרים השתגעו!
         </motion.div>
         <div style={{ fontSize: 40, fontWeight: 800, color: '#fff', textShadow: '0 4px 0 #2a0a3d' }}>
-          מופע חנוכה משפחתי <span className="emoji">🕎</span> {demo && <span style={{ fontSize: 26, background: '#ff3b5c', padding: '4px 16px', borderRadius: 12, marginRight: 14, verticalAlign: 'middle' }}>מצב DEMO - שמות לדוגמה</span>}
+          מופע חנוכה משפחתי <span className="emoji">🕎</span> {demo && <span style={{ fontSize: 26, background: '#ff3b5c', padding: '4px 16px', borderRadius: 12, marginRight: 14, verticalAlign: 'middle' }}>שמות לדוגמה</span>}
+          {!ready && <span style={{ fontSize: 26, background: '#ffd23f', color: '#2a0a3d', padding: '4px 16px', borderRadius: 12, marginRight: 14, verticalAlign: 'middle' }}>קודם כותבים שמות ב"משתתפים והגדרות"</span>}
         </div>
       </div>
       <Donut size={210} mood="laugh" className="float" style={{ position: 'absolute', right: 200, top: 120 }} />

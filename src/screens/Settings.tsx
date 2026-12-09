@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { BigButton } from '../components/UI'
-import { demoAdults, demoKids, emptyStats, go, newId, setState, useStore } from '../lib/store'
+import { demoAdults, demoKids, emptyStats, getState, go, hasPlayers, newId, setState, useStore } from '../lib/store'
 import { adultTags } from '../content/titles'
 import { useKeys } from '../lib/keys'
 import { applySetupCode } from '../lib/hashSetup'
@@ -29,21 +29,40 @@ function cycle(list: string[], cur: string) {
 export default function Settings() {
   const adults = useStore((s) => s.adults)
   const kids = useStore((s) => s.kids)
+  const configured = useStore((s) => s.configured)
+  const [saveMsg, setSaveMsg] = useState('')
+  const save = () => {
+    // rows left without a name are simply dropped
+    const s = getState()
+    const clean = { adults: s.adults.filter((a) => a.name.trim()), kids: s.kids.filter((k) => k.name.trim()) }
+    if (!hasPlayers(clean)) {
+      setSaveMsg('צריך לפחות מבוגר אחד וילד אחד עם שם')
+      return
+    }
+    setState((x) => ({ ...x, ...clean, configured: true }))
+    go({ name: 'home' })
+  }
   const [confirmReset, setConfirmReset] = useState(false)
   const [code, setCode] = useState<string | null>(null)
   const [codeMsg, setCodeMsg] = useState('')
   useKeys({}) // swallow game keys while typing
 
-  const setAdult = (id: string, p: Partial<Adult>) => setState((s) => ({ ...s, adults: s.adults.map((a) => (a.id === id ? { ...a, ...p } : a)), configured: true, demo: false }))
-  const setKid = (id: string, p: Partial<Kid>) => setState((s) => ({ ...s, kids: s.kids.map((k) => (k.id === id ? { ...k, ...p } : k)), configured: true, demo: false }))
+  const setAdult = (id: string, p: Partial<Adult>) => setState((s) => ({ ...s, adults: s.adults.map((a) => (a.id === id ? { ...a, ...p } : a)), demo: false }))
+  const setKid = (id: string, p: Partial<Kid>) => setState((s) => ({ ...s, kids: s.kids.map((k) => (k.id === id ? { ...k, ...p } : k)), demo: false }))
 
   return (
     <div style={{ position: 'absolute', inset: 0, padding: '92px 40px 30px', color: '#fff' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 30, marginBottom: 14 }}>
         <div style={{ fontSize: 60, fontWeight: 900, color: '#ffd23f', textShadow: '0 5px 0 #2a0a3d' }}>משתתפים והגדרות</div>
-        <div style={{ fontSize: 22, opacity: 0.75, maxWidth: 820 }}>
-          השמות נשמרים רק בדפדפן הזה ולא נשלחים לשום מקום. אפשר לסמן מי לא משתתף, ולסמן בדיחות פנימיות לכל מבוגר.
-        </div>
+        {configured ? (
+          <div style={{ fontSize: 22, opacity: 0.75, maxWidth: 820 }}>
+            השמות נשמרים רק בדפדפן הזה ולא נשלחים לשום מקום. אפשר לסמן מי לא משתתף, ולסמן בדיחות פנימיות לכל מבוגר.
+          </div>
+        ) : (
+          <div style={{ fontSize: 26, fontWeight: 800, maxWidth: 900, background: '#ffd23f', color: '#2a0a3d', padding: '8px 20px', borderRadius: 18, lineHeight: 1.25 }}>
+            <span className="emoji">👋</span> ברוכים הבאים! כתבו את השמות של מי שמשתתף, ולחצו "שמירה ומתחילים". השמות נשמרים רק במחשב הזה.
+          </div>
+        )}
       </div>
       <div style={{ display: 'flex', gap: 30 }}>
         <section style={{ flex: 1.45, background: 'rgba(42,10,61,.85)', borderRadius: 30, padding: 24, border: '4px solid #ffd23f' }}>
@@ -61,7 +80,7 @@ export default function Settings() {
               <button style={{ ...small, fontSize: 34, background: '#fff' }} onClick={() => setAdult(a.id, { emoji: cycle(adultEmojis, a.emoji) })}>
                 <span className="emoji">{a.emoji}</span>
               </button>
-              <input style={input} value={a.name} placeholder="שם (למשל: סבא)" onChange={(e) => setAdult(a.id, { name: e.target.value })} />
+              <input style={input} value={a.name} placeholder={`שם (${roles.find(([r]) => r === a.role)?.[1] ?? 'מבוגר'})`} onChange={(e) => setAdult(a.id, { name: e.target.value })} />
               <button style={{ ...small, background: a.gender === 'm' ? '#2aa7ff' : '#ff5fb0', color: '#fff' }} onClick={() => setAdult(a.id, { gender: a.gender === 'm' ? 'f' : 'm' })}>
                 {a.gender === 'm' ? 'זכר' : 'נקבה'}
               </button>
@@ -123,11 +142,12 @@ export default function Settings() {
         </section>
       </div>
       <div style={{ position: 'absolute', bottom: 30, left: 60, right: 60, display: 'flex', gap: 24, alignItems: 'center' }}>
-        <BigButton color="green" size="md" onClick={() => { setState((s) => ({ ...s, configured: true, demo: s.demo })); go({ name: 'home' }) }}>
-          <span className="emoji">✅</span> שמירה וחזרה
+        <BigButton color="green" size="md" onClick={save}>
+          <span className="emoji">✅</span> {configured ? 'שמירה וחזרה' : 'שמירה ומתחילים'}
         </BigButton>
-        <BigButton color="grape" size="sm" onClick={() => setState((s) => ({ ...s, adults: demoAdults(), kids: demoKids(), demo: true, stats: emptyStats() }))}>
-          מצב DEMO (שמות לדוגמה)
+        {saveMsg && !hasPlayers({ adults, kids }) && <span style={{ fontSize: 24, fontWeight: 900, color: '#ffd23f' }}>{saveMsg}</span>}
+        <BigButton color="grape" size="sm" onClick={() => setState((s) => ({ ...s, adults: demoAdults(), kids: demoKids(), demo: true, configured: true, stats: emptyStats() }))}>
+          ניסיון עם שמות לדוגמה
         </BigButton>
         <BigButton color="ghost" size="sm" onClick={() => setState((s) => ({ ...s, stats: emptyStats() }))}>
           איפוס ניקוד ותורות
