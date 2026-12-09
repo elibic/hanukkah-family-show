@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import { BigButton } from '../components/UI'
 import { useKeys } from '../lib/keys'
 import { hasPlayers, setState, useStore } from '../lib/store'
+import { IS_OFFLINE_FILE, downloadOffline } from '../lib/offline'
 
 const steps: [string, string, string][] = [
   ['🎤', 'יש מנחה אחד', 'מבוגר אחד ליד המחשב מקריא מה כתוב ולוחץ רווח כדי להתקדם'],
@@ -57,9 +58,16 @@ export default function HowTo() {
           <span className="emoji">🖱️</span> אפשר גם ללחוץ בעכבר, או להתקדם עם קליקר של מצגות
         </span>
       </div>
-      <BigButton color="orange" size="lg" hint="רווח" onClick={done}>
-        {ready ? 'הבנו! לתפריט המשחקים' : 'הבנו! עכשיו כותבים את השמות'}
-      </BigButton>
+      <div style={{ display: 'flex', gap: 30, alignItems: 'center' }}>
+        <BigButton color="orange" size="lg" hint="רווח" onClick={done}>
+          {ready ? 'הבנו! לתפריט המשחקים' : 'הבנו! עכשיו כותבים את השמות'}
+        </BigButton>
+        {!IS_OFFLINE_FILE && (
+          <BigButton color="ghost" size="sm" onClick={downloadOffline}>
+            <span className="emoji">⬇️</span> הורדה לשימוש בלי אינטרנט
+          </BigButton>
+        )}
+      </div>
     </div>
   )
 }

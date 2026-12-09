@@ -5,6 +5,7 @@ import { getState, go, setState, useStore } from '../lib/store'
 import { toggleFullscreen } from '../lib/fullscreen'
 import { finishGame } from '../App'
 import { sfx } from '../lib/sound'
+import { IS_OFFLINE_FILE, downloadOffline } from '../lib/offline'
 
 export default function HostMenu({ onClose }: { onClose: () => void }) {
   const s = useStore((x) => x)
@@ -23,6 +24,7 @@ export default function HostMenu({ onClose }: { onClose: () => void }) {
     { label: s.muted ? 'הפעלת צלילים' : 'השתקת צלילים', icon: s.muted ? '🔊' : '🔇', act: () => setState((x) => ({ ...x, muted: !x.muted })) },
     { label: s.music ? 'כיבוי מוזיקת רקע' : 'הפעלת מוזיקת רקע', icon: '🎵', act: () => setState((x) => ({ ...x, music: !x.music })) },
     { label: 'מסך מלא', icon: '⛶', act: toggleFullscreen },
+    { label: 'הורדה לשימוש בלי אינטרנט', icon: '⬇️', act: downloadOffline, show: !IS_OFFLINE_FILE },
   ].filter((i) => i.show !== false)
 
   const toggle = (kind: 'adults' | 'kids', id: string) =>
@@ -69,7 +71,7 @@ export default function HostMenu({ onClose }: { onClose: () => void }) {
             key={it.label}
             onMouseEnter={() => { setCol(0); setFocus(i) }}
             onClick={it.act}
-            style={{ display: 'flex', alignItems: 'center', gap: 18, width: '100%', fontSize: 32, fontWeight: 800, color: '#fff', padding: '12px 20px', marginBottom: 8, borderRadius: 18, border: 'none', textAlign: 'right', background: col === 0 && focus === i ? '#ff7a1a' : 'rgba(255,255,255,.08)' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 18, width: '100%', fontSize: 30, fontWeight: 800, color: '#fff', padding: '8px 20px', marginBottom: 6, borderRadius: 18, border: 'none', textAlign: 'right', background: col === 0 && focus === i ? '#ff7a1a' : 'rgba(255,255,255,.08)' }}
           >
             <span className="emoji" style={{ width: 44 }}>{it.icon}</span>
             {it.label}
