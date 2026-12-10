@@ -24,7 +24,7 @@ export default function HostMenu({ onClose }: { onClose: () => void }) {
     { label: s.muted ? 'הפעלת צלילים' : 'השתקת צלילים', icon: s.muted ? '🔊' : '🔇', act: () => setState((x) => ({ ...x, muted: !x.muted })) },
     { label: s.music ? 'כיבוי מוזיקת רקע' : 'הפעלת מוזיקת רקע', icon: '🎵', act: () => setState((x) => ({ ...x, music: !x.music })) },
     { label: 'מסך מלא', icon: '⛶', act: toggleFullscreen },
-    { label: 'הורדה לשימוש בלי אינטרנט', icon: '⬇️', act: downloadOffline, show: !IS_OFFLINE_FILE },
+    { label: 'הורדה בלי אינטרנט (ל-24 שעות)', icon: '⬇️', act: () => void downloadOffline(), show: !IS_OFFLINE_FILE },
   ].filter((i) => i.show !== false)
 
   const toggle = (kind: 'adults' | 'kids', id: string) =>

@@ -64,8 +64,8 @@ export default function HowTo() {
           {ready ? 'הבנו! לתפריט המשחקים' : 'הבנו! עכשיו כותבים את השמות'}
         </BigButton>
         {!IS_OFFLINE_FILE && (
-          <BigButton color="ghost" size="sm" onClick={downloadOffline}>
-            <span className="emoji">⬇️</span> הורדה לשימוש בלי אינטרנט
+          <BigButton color="ghost" size="sm" onClick={() => void downloadOffline()}>
+            <span className="emoji">⬇️</span> הורדה בלי אינטרנט (ל-24 שעות)
           </BigButton>
         )}
       </div>
