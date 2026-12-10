@@ -5,6 +5,7 @@ import App from './App'
 import { importFromHash } from './lib/hashSetup'
 import { offlineTimeLeft } from './lib/offline'
 import Expired from './screens/Expired'
+import { ACCESS_URL, hasAccess } from './lib/access'
 
 importFromHash()
 
@@ -16,6 +17,9 @@ if (!locked) {
   if (Number.isFinite(left)) setTimeout(() => location.reload(), Math.min(left + 1000, 2 ** 31 - 1))
 }
 
+// On the site: only for ticket holders (see lib/access.ts).
+const ticket = hasAccess()
+
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>{locked ? <Expired /> : <App />}</StrictMode>,
+  <StrictMode>{locked ? <Expired /> : !ticket ? <Expired kind="ticket" href={ACCESS_URL} /> : <App />}</StrictMode>,
 )
