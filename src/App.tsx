@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Backdrop, Viewport } from './components/Stage'
 import { ConfettiLayer } from './components/Confetti'
 import { dispatchKey, type KeyName } from './lib/keys'
@@ -8,7 +8,7 @@ import { audio, setMuted, sfx } from './lib/sound'
 import { startMusic, stopMusic } from './lib/music'
 import { toggleFullscreen } from './lib/fullscreen'
 import { autoPlan, gameInfo } from './lib/plan'
-import { GameIntro } from './components/GameIntro'
+import { GameIntro, RulesOverlay } from './components/GameIntro'
 import HowTo from './screens/HowTo'
 import Home from './screens/Home'
 import Settings from './screens/Settings'
@@ -58,7 +58,7 @@ export function startAuto() {
 
 function GameScreen({ game }: { game: GameId }) {
   const auto = useStore((s) => s.auto)
-  // In the auto route the rules were already shown on the step intro.
+  // In the auto route the step intro was already shown.
   const [ready, setReady] = useState(!!auto)
   const rounds = auto ? autoPlan[auto.step]?.rounds : undefined
   const props = { rounds, onFinish: finishGame }
@@ -85,6 +85,12 @@ export default function App() {
   const music = useStore((s) => s.music)
   const [started, setStarted] = useState(false)
   const [menu, setMenu] = useState(false)
+  // ❓ during a game: the rules of the game in progress
+  const [rules, setRules] = useState(false)
+  const playing = screen.name === 'game' ? screen.game : null
+  useEffect(() => setRules(false), [playing])
+  const rulesRef = useRef(rules)
+  rulesRef.current = rules
 
   useEffect(() => setMuted(muted), [muted])
   // The browser's Back button (or a remote's) would leave the show: keep one history entry and use Back as "menu".
@@ -112,7 +118,8 @@ export default function App() {
         lastBackKey = performance.now()
         if (typing) (t as HTMLInputElement).blur()
         e.preventDefault()
-        if (started) setMenu((m) => !m)
+        if (rulesRef.current) setRules(false)
+        else if (started) setMenu((m) => !m)
         return
       }
       if (typing || e.ctrlKey || e.metaKey || e.altKey) return
@@ -123,6 +130,10 @@ export default function App() {
       }
       if (k === 'm' || k === 'צ') {
         setState((s) => ({ ...s, muted: !s.muted }))
+        return
+      }
+      if ((k === 'h' || k === 'י' || k === '?') && getState().screen.name === 'game') {
+        setRules((r) => !r)
         return
       }
       if (k === 'n' || k === 'מ') {
@@ -173,14 +184,15 @@ export default function App() {
         </motion.div>
       </AnimatePresence>
       <ConfettiLayer />
-      <Corner muted={muted} music={music} onMenu={() => setMenu(true)} />
+      <Corner muted={muted} music={music} onMenu={() => setMenu(true)} onHelp={playing ? () => setRules(true) : undefined} />
+      <AnimatePresence>{rules && playing && !menu && <RulesOverlay info={gameInfo(playing)} onClose={() => setRules(false)} />}</AnimatePresence>
       <AnimatePresence>{menu && <HostMenu onClose={() => setMenu(false)} />}</AnimatePresence>
       <AnimatePresence>{!started && <Splash onStart={begin} />}</AnimatePresence>
     </Viewport>
   )
 }
 
-function Corner({ muted, music, onMenu }: { muted: boolean; music: boolean; onMenu: () => void }) {
+function Corner({ muted, music, onMenu, onHelp }: { muted: boolean; music: boolean; onMenu: () => void; onHelp?: () => void }) {
   const btn = { width: 56, height: 56, borderRadius: 16, border: 'none', background: 'rgba(0,0,0,.35)', color: '#fff', fontSize: 28, opacity: 0.55 }
   return (
     <div style={{ position: 'absolute', top: 92, left: 186, display: 'flex', gap: 10, zIndex: 40 }}>
@@ -192,6 +204,11 @@ function Corner({ muted, music, onMenu }: { muted: boolean; music: boolean; onMe
         <span className="emoji">🎵</span>
       </button>
       <button style={btn} title="מסך מלא (F)" onClick={toggleFullscreen}>⛶</button>
+      {onHelp && (
+        <button style={{ ...btn, opacity: 0.85, background: 'rgba(138,61,255,.6)' }} title="איך משחקים? (H)" onClick={onHelp}>
+          <span className="emoji">❓</span>
+        </button>
+      )}
     </div>
   )
 }

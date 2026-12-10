@@ -20,6 +20,8 @@ interface Award {
   icon: string
   reason?: string
   kind: 'kid' | 'adult'
+  /** kids: how many turns they had as the boss */
+  turns?: number
 }
 
 function computeAwards(): Award[] {
@@ -47,7 +49,7 @@ function computeAwards(): Award[] {
     }
     if (!t) t = generic.find((x) => !taken.has(x.id)) ?? kidTitles.find((x) => !taken.has(x.id)) ?? kidTitles[0]
     taken.add(t.id)
-    out.push({ id: k.id, name: k.name, emoji: k.emoji, gender: k.gender, title: g(k.gender, t.m, t.f), icon: t.icon, kind: 'kid' })
+    out.push({ id: k.id, name: k.name, emoji: k.emoji, gender: k.gender, title: g(k.gender, t.m, t.f), icon: t.icon, kind: 'kid', turns: st.kidTurns[k.id] ?? 0 })
   }
 
   // ---- adults: funny titles from their results
@@ -144,17 +146,17 @@ export default function Finale() {
         )}
         {current && (
           <motion.div key={current.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: -400 }} style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 20 }}>
-            <div style={{ fontSize: 44, fontWeight: 800, color: '#fff', opacity: 0.85 }}>
+            <div style={{ fontSize: 44, fontWeight: 800, color: '#fff', opacity: 0.85, marginBottom: 40 }}>
               {current.kind === 'kid' ? `התואר ${kids.indexOf(current) + 1} מתוך ${kids.length}` : 'ועכשיו... המבוגרים!'}
             </div>
             <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 120, damping: 10, delay: 0.7 }} style={{ position: 'relative' }}>
-              <div style={{ width: 380, height: 380, borderRadius: '50%', background: current.kind === 'kid' ? 'radial-gradient(#fff6c4, #ffd23f)' : 'radial-gradient(#d9fffd, #16c7c0)', border: '12px solid #2a0a3d', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 100px #ffd23f' }}>
-                <span className="emoji" style={{ fontSize: 240 }}>{current.emoji}</span>
+              <div style={{ width: 320, height: 320, borderRadius: '50%', background: current.kind === 'kid' ? 'radial-gradient(#fff6c4, #ffd23f)' : 'radial-gradient(#d9fffd, #16c7c0)', border: '12px solid #2a0a3d', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 100px #ffd23f' }}>
+                <span className="emoji" style={{ fontSize: 200 }}>{current.emoji}</span>
               </div>
-              <span className="emoji" style={{ position: 'absolute', top: -70, left: 110, fontSize: 150, transform: 'rotate(-10deg)' }}>👑</span>
+              <span className="emoji" style={{ position: 'absolute', top: -66, left: 90, fontSize: 130, transform: 'rotate(-10deg)' }}>👑</span>
               <span className="emoji" style={{ position: 'absolute', bottom: -20, right: -40, fontSize: 130 }}>{current.icon}</span>
             </motion.div>
-            <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1 }} className="shadow-pop" style={{ fontSize: 110, fontWeight: 900, color: '#fff' }}>
+            <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1 }} className="shadow-pop" style={{ fontSize: 100, fontWeight: 900, color: '#fff' }}>
               {current.name}
             </motion.div>
             <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', delay: 1.3, stiffness: 200, damping: 10 }} style={{ background: '#ff3b5c', border: '8px solid #2a0a3d', borderRadius: 30, padding: '10px 60px', fontSize: current.title.length > 18 ? 68 : 92, fontWeight: 900, whiteSpace: 'nowrap', color: '#ffd23f', boxShadow: '0 14px 0 #2a0a3d', textShadow: '0 5px 0 #2a0a3d' }}>
@@ -165,36 +167,77 @@ export default function Finale() {
                 {current.reason}
               </motion.div>
             )}
+            {step === total && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.4 }} style={{ position: 'absolute', bottom: 22, fontSize: 34, fontWeight: 800, color: '#ffd23f', background: 'rgba(0,0,0,.45)', padding: '8px 30px', borderRadius: 999 }}>
+                לחיצה נוספת - הסיכום של כל הילדים <span className="emoji">👑</span>
+              </motion.div>
+            )}
           </motion.div>
         )}
-        {finalScreen && (
-          <motion.div key="all" initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ position: 'absolute', inset: '100px 190px 60px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 }}>
-            <div className="shadow-pop" style={{ fontSize: 100, fontWeight: 900, color: '#ffd23f', WebkitTextStroke: '5px #2a0a3d', paintOrder: 'stroke fill' }}>
-              חג חנוכה שמח! <span className="emoji">🕎</span>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(4, Math.ceil(awards.length / 3))}, 1fr)`, gap: 16, width: '100%' }}>
-              {[...kids, ...adults].map((a, i) => (
-                <motion.div key={a.id} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: i * 0.08, type: 'spring' }} style={{ background: a.kind === 'kid' ? '#ffd23f' : '#16c7c0', border: '5px solid #2a0a3d', borderRadius: 24, padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 14, boxShadow: '0 8px 0 #2a0a3d' }}>
-                  <span className="emoji" style={{ fontSize: 64 }}>{a.emoji}</span>
-                  <div style={{ color: '#2a0a3d', lineHeight: 1.15, minWidth: 0 }}>
-                    <div style={{ fontSize: 34, fontWeight: 900 }}>{a.name}</div>
-                    <div style={{ fontSize: 26, fontWeight: 800 }}>
-                      <span className="emoji">{a.icon}</span> {a.title}
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-            <div style={{ display: 'flex', gap: 30, alignItems: 'center', marginTop: 6 }}>
-              <Donut size={130} mood="laugh" className="float" />
-              <Dreidel size={90} letter="ג" color="#ff7a1a" className="wobble" />
-              <div style={{ display: 'flex' }}>{[1, 2, 3, 4, 5].map((n) => <Star key={n} size={60} />)}</div>
-              <BigButton color="ghost" size="sm" onClick={() => go({ name: 'home' })}>חזרה למסך הבית</BigButton>
-            </div>
-          </motion.div>
-        )}
+        {finalScreen && <Summary key="all" kids={kids} adults={adults} />}
       </AnimatePresence>
-      <Hints items={[['רווח', 'התואר הבא'], ['➡', 'חזרה']]} />
+      {!finalScreen && step !== total && <Hints items={[['רווח', 'התואר הבא'], ['➡', 'חזרה']]} />}
     </div>
+  )
+}
+
+/** The last screen: every kid with their title, and a thank-you row for the adults. */
+function Summary({ kids, adults }: { kids: Award[]; adults: Award[] }) {
+  const cols = kids.length <= 3 ? Math.max(1, kids.length) : kids.length <= 6 ? 3 : 4
+  const big = kids.length <= 6
+  return (
+    <motion.div key="all" initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ position: 'absolute', inset: '92px 190px 40px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+      <div className="shadow-pop" style={{ fontSize: 84, fontWeight: 900, color: '#ffd23f', WebkitTextStroke: '5px #2a0a3d', paintOrder: 'stroke fill', lineHeight: 1.1 }}>
+        חג חנוכה שמח! <span className="emoji">🕎</span>
+      </div>
+      <div style={{ fontSize: 46, fontWeight: 900, color: '#fff', textShadow: '0 4px 0 #2a0a3d' }}>
+        <span className="emoji">👑</span> הבוסים של הערב <span className="emoji">👑</span>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: 18, width: kids.length <= 2 ? '60%' : '100%' }}>
+        {kids.map((a, i) => (
+          <motion.div
+            key={a.id}
+            initial={{ scale: 0, rotate: -8 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ delay: 0.3 + i * 0.15, type: 'spring', stiffness: 160, damping: 12 }}
+            style={{ background: 'linear-gradient(#fff6c4, #ffd23f)', border: '6px solid #2a0a3d', borderRadius: 30, padding: big ? '14px 20px' : '8px 14px', display: 'flex', alignItems: 'center', gap: 16, boxShadow: '0 10px 0 #2a0a3d' }}
+          >
+            <span className="emoji" style={{ fontSize: big ? 96 : 70 }}>{a.emoji}</span>
+            <div style={{ color: '#2a0a3d', lineHeight: 1.15, minWidth: 0 }}>
+              <div style={{ fontSize: big ? 48 : 38, fontWeight: 900 }}>{a.name}</div>
+              <div style={{ fontSize: big ? 30 : 25, fontWeight: 800, color: '#c4123a' }}>
+                <span className="emoji">{a.icon}</span> {a.title}
+              </div>
+              {!!a.turns && (
+                <div style={{ fontSize: big ? 24 : 20, fontWeight: 700, opacity: 0.75, marginTop: 2 }}>
+                  {g(a.gender, 'היה הבוס', 'הייתה הבוסית')} {a.turns === 1 ? 'פעם אחת' : `${a.turns} פעמים`}
+                </div>
+              )}
+            </div>
+          </motion.div>
+        ))}
+      </div>
+      {adults.length > 0 && (
+        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 + kids.length * 0.15 }} style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, marginTop: 6 }}>
+          <div style={{ fontSize: 30, fontWeight: 800, color: '#fff', opacity: 0.9 }}>
+            ותודה למבוגרים שעשו כמיטב יכולתם <span className="emoji">😅</span>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
+            {adults.map((a) => (
+              <div key={a.id} style={{ background: '#16c7c0', border: '4px solid #2a0a3d', borderRadius: 999, padding: '4px 18px 4px 22px', display: 'flex', alignItems: 'center', gap: 8, color: '#2a0a3d', fontSize: 23, fontWeight: 800 }}>
+                <span className="emoji" style={{ fontSize: 32 }}>{a.emoji}</span>
+                <b style={{ fontWeight: 900 }}>{a.name}</b> - {a.title}
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      )}
+      <div style={{ display: 'flex', gap: 30, alignItems: 'center', marginTop: 'auto' }}>
+        <Donut size={110} mood="laugh" className="float" />
+        <Dreidel size={80} letter="ג" color="#ff7a1a" className="wobble" />
+        <div style={{ display: 'flex' }}>{[1, 2, 3, 4, 5].map((n) => <Star key={n} size={52} />)}</div>
+        <BigButton color="ghost" size="sm" onClick={() => go({ name: 'home' })}>חזרה למסך הבית</BigButton>
+      </div>
+    </motion.div>
   )
 }

@@ -29,5 +29,5 @@ export default function AutoIntro() {
       </div>
     </div>
   )
-  return <GameIntro info={info} onStart={start} top={top} startLabel="יאללה מתחילים!" />
+  return <GameIntro info={info} onStart={start} top={top} />
 }

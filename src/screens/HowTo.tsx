@@ -10,6 +10,7 @@ const steps: [string, string, string][] = [
   ['⚖️', 'תורות הוגנים', 'המחשב זוכר מי כבר שיחק ודואג שכל ילד וכל מבוגר יקבלו תור'],
   ['🗺️', 'איך מתחילים?', '"מסלול אוטומטי" מריץ את כל המשחקים ברצף (כ-25 דקות). אפשר גם לבחור משחק אחד מהתפריט'],
   ['🏆', 'בסוף - טקס סיום', 'כל ילד מקבל תואר מיוחד, ולמבוגרים יש פרסים מצחיקים'],
+  ['💡', 'טיפ להתחלה', 'אפשר לשלב: הילדים הגדולים משחקים בצד של המבוגרים, והקטנים הם הבוסים. בהגדרות לוחצים "+ ילד גדול"'],
 ]
 
 const keys: [string, string][] = [
@@ -27,22 +28,22 @@ export default function HowTo() {
   const done = () => setState((s) => ({ ...s, seenHelp: true, screen: { name: hasPlayers(s) ? 'home' : 'settings' } }))
   useKeys({ space: done, enter: done })
   return (
-    <div style={{ position: 'absolute', inset: '96px 210px 60px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 }}>
-      <div className="shadow-pop" style={{ fontSize: 96, fontWeight: 900, color: '#ffd23f', WebkitTextStroke: '5px #2a0a3d', paintOrder: 'stroke fill', lineHeight: 1.1 }}>
+    <div style={{ position: 'absolute', inset: '90px 210px 50px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+      <div className="shadow-pop" style={{ fontSize: 84, fontWeight: 900, color: '#ffd23f', WebkitTextStroke: '5px #2a0a3d', paintOrder: 'stroke fill', lineHeight: 1.1 }}>
         איך זה עובד? <span className="emoji">🤔</span>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
         {steps.map(([icon, title, text], i) => (
           <motion.div
             key={i}
             initial={{ x: 120, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             transition={{ delay: 0.1 + i * 0.1, type: 'spring', stiffness: 180, damping: 18 }}
-            style={{ display: 'flex', alignItems: 'center', gap: 24, background: '#fff', border: '5px solid #2a0a3d', borderRadius: 28, boxShadow: '0 8px 0 #2a0a3d', padding: '10px 26px' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 24, background: icon === '💡' ? '#ffd23f' : '#fff', border: '5px solid #2a0a3d', borderRadius: 28, boxShadow: '0 7px 0 #2a0a3d', padding: '6px 26px' }}
           >
-            <span className="emoji" style={{ fontSize: 62, width: 80, textAlign: 'center' }}>{icon}</span>
-            <div style={{ fontSize: 38, fontWeight: 900, color: '#8a3dff', whiteSpace: 'nowrap', minWidth: 330 }}>{title}</div>
-            <div style={{ fontSize: 31, fontWeight: 700, color: '#2a0a3d', lineHeight: 1.25 }}>{text}</div>
+            <span className="emoji" style={{ fontSize: 54, width: 80, textAlign: 'center' }}>{icon}</span>
+            <div style={{ fontSize: 36, fontWeight: 900, color: icon === '💡' ? '#c4123a' : '#8a3dff', whiteSpace: 'nowrap', minWidth: 330 }}>{title}</div>
+            <div style={{ fontSize: 30, fontWeight: 700, color: '#2a0a3d', lineHeight: 1.22 }}>{text}</div>
           </motion.div>
         ))}
       </div>

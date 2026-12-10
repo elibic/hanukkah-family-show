@@ -1,5 +1,5 @@
 export type Gender = 'm' | 'f'
-export type Role = 'grandpa' | 'grandma' | 'dad' | 'mom' | 'young' | 'other'
+export type Role = 'grandpa' | 'grandma' | 'dad' | 'mom' | 'young' | 'bigkid' | 'other'
 
 export interface Adult {
   id: string

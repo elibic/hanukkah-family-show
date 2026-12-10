@@ -16,6 +16,7 @@ const roles: [Role, string][] = [
   ['dad', 'אבא'],
   ['mom', 'אמא'],
   ['young', 'צעיר/ה'],
+  ['bigkid', 'ילד גדול'],
   ['other', 'אחר'],
 ]
 
@@ -64,8 +65,8 @@ export default function Settings() {
           </div>
         )}
       </div>
-      <div style={{ display: 'flex', gap: 30 }}>
-        <section style={{ flex: 1.45, background: 'rgba(42,10,61,.85)', borderRadius: 30, padding: 24, border: '4px solid #ffd23f' }}>
+      <div style={{ display: 'flex', gap: 30, height: 748 }}>
+        <section style={{ flex: 1.45, minWidth: 0, overflowY: 'auto', background: 'rgba(42,10,61,.85)', borderRadius: 30, padding: 24, border: '4px solid #ffd23f' }}>
           <div style={{ fontSize: 36, fontWeight: 900, marginBottom: 4 }}>המבוגרים ({adults.length})</div>
           <div style={{ fontSize: 20, opacity: 0.8, marginBottom: 12 }}>
             בדיחות פנימיות (לחיצה על סמל מוסיפה משימות מיוחדות):{' '}
@@ -110,8 +111,13 @@ export default function Settings() {
               + מבוגר
             </button>
           )}
+          {adults.length < 10 && (
+            <button style={{ ...small, background: '#ff7a1a', color: '#fff', marginRight: 10 }} onClick={() => setState((s) => ({ ...s, adults: [...s.adults, { id: newId('a'), name: '', gender: 'm', role: 'bigkid', emoji: '🦁', active: true, tags: [] }] }))}>
+              + ילד גדול
+            </button>
+          )}
         </section>
-        <section style={{ flex: 1, background: 'rgba(42,10,61,.85)', borderRadius: 30, padding: 24, border: '4px solid #16c7c0' }}>
+        <section style={{ flex: 1, minWidth: 0, overflowY: 'auto', background: 'rgba(42,10,61,.85)', borderRadius: 30, padding: 24, border: '4px solid #16c7c0' }}>
           <div style={{ fontSize: 36, fontWeight: 900, marginBottom: 12 }}>הילדים ({kids.length})</div>
           {kids.map((k) => (
             <div key={k.id} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, opacity: k.active ? 1 : 0.45 }}>
@@ -139,6 +145,9 @@ export default function Settings() {
             </button>
           )}
           <div style={{ fontSize: 22, opacity: 0.7, marginTop: 14 }}>ילדים עד גיל 3 מקבלים אוטומטית משימות קלות במיוחד.</div>
+          <div style={{ fontSize: 22, fontWeight: 700, marginTop: 10, background: 'rgba(255,210,63,.18)', border: '2px solid #ffd23f', borderRadius: 16, padding: '8px 14px', lineHeight: 1.3 }}>
+            <span className="emoji">💡</span> טיפ: הגדולים יכולים לשחק בצד המבוגרים ("+ ילד גדול"), והקטנים יהיו הבוסים.
+          </div>
         </section>
       </div>
       <div style={{ position: 'absolute', bottom: 30, left: 60, right: 60, display: 'flex', gap: 24, alignItems: 'center' }}>
